@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baby-Tippspiel</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍼</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Demo-Modus: Tipps werden nur in diesem Browser gespeichert. Trage Firebase in <code>config.js</code> ein, damit alle dieselben Tipps sehen.
+  </div>
+
+  <header class="hero">
+    <div class="hero-emoji" aria-hidden="true">🍼</div>
+    <h1 id="title">Baby-Tippspiel</h1>
+    <p id="subtitle" class="subtitle"></p>
+    <p class="due">Errechneter Termin: <strong id="due-label"></strong></p>
+  </header>
+
+  <main>
+    <section id="result-banner" class="result-banner" hidden aria-live="polite"></section>
+
+    <section class="stats" aria-label="Statistik">
+      <div class="stat"><span class="stat-value" id="stat-count">0</span><span class="stat-label">Tipps</span></div>
+      <div class="stat"><span class="stat-value" id="stat-pot">0 €</span><span class="stat-label">im Topf</span></div>
+      <div class="stat-split">
+        <div class="split-labels">
+          <span class="girl-text">Mädchen <b id="stat-girl">0</b></span>
+          <span class="boy-text"><b id="stat-boy">0</b> Junge</span>
+        </div>
+        <div class="split-bar" role="img" id="split-bar" aria-label="Verteilung Mädchen und Junge">
+          <div class="split-girl" id="split-girl" style="width:50%"></div>
+          <div class="split-boy" id="split-boy" style="width:50%"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card calendar-card" aria-labelledby="cal-heading">
+        <h2 id="cal-heading">Kalender der Tipps</h2>
+        <p class="hint">Tippe auf einen Tag, um zu sehen, wer ihn getippt hat, und um ihn für deinen Tipp auszuwählen.</p>
+        <div class="legend">
+          <span><i class="dot girl"></i> Mädchen</span>
+          <span><i class="dot boy"></i> Junge</span>
+          <span><i class="due-mark"></i> Errechneter Termin</span>
+        </div>
+        <div id="calendar"></div>
+        <div id="day-detail" class="day-detail" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="card form-card" aria-labelledby="form-heading">
+        <h2 id="form-heading">Deinen Tipp abgeben</h2>
+        <form id="tip-form" novalidate>
+          <label for="name">Dein Name</label>
+          <input id="name" name="name" type="text" maxlength="40" autocomplete="name" required placeholder="z. B. Tante Anna">
+
+          <fieldset>
+            <legend>Geschlecht</legend>
+            <div class="gender-choice">
+              <label class="gender-option girl">
+                <input type="radio" name="gender" value="girl" required>
+                <span>👧 Mädchen</span>
+              </label>
+              <label class="gender-option boy">
+                <input type="radio" name="gender" value="boy">
+                <span>👦 Junge</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label for="date">Geburtstag</label>
+          <input id="date" name="date" type="date" required>
+
+          <p class="price-note">Jeder Tipp kostet <strong id="price-label">5 €</strong>. Du darfst beliebig viele Tipps abgeben.</p>
+
+          <button type="submit" class="btn-primary" id="submit-btn">Tipp abgeben</button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="list-heading">
+      <div class="list-header">
+        <h2 id="list-heading">Alle Tipps</h2>
+        <input id="search" type="search" placeholder="Name suchen …" aria-label="Tipps nach Name durchsuchen">
+      </div>
+      <div class="table-wrap">
+        <table class="tips-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Geschlecht</th>
+              <th>Geburtstag</th>
+              <th>Bezahlt</th>
+              <th class="admin-only" hidden>Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="tips-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-list" class="hint">Noch keine Tipps. Sei die/der Erste!</p>
+    </section>
+
+    <section id="admin-panel" class="card admin-panel" hidden aria-labelledby="admin-heading">
+      <h2 id="admin-heading">Admin: Das Baby ist da</h2>
+      <p class="hint">Trage Geburtstag und Geschlecht ein. Dann sehen alle das Ergebnis, und die besten Tipps werden hervorgehoben.</p>
+      <form id="result-form" class="result-form">
+        <label>Geburtstag <input type="date" id="result-date" required></label>
+        <label>Geschlecht
+          <select id="result-gender" required>
+            <option value="">bitte wählen</option>
+            <option value="girl">Mädchen</option>
+            <option value="boy">Junge</option>
+          </select>
+        </label>
+        <button type="submit" class="btn-primary">Ergebnis speichern</button>
+        <button type="button" id="result-clear" class="btn-secondary">Ergebnis entfernen</button>
+      </form>
+      <p class="hint" id="paid-summary"></p>
+    </section>
+  </main>
+
+  <footer>
+    <button type="button" id="admin-toggle" class="link-btn">Admin-Login</button>
+  </footer>
+
+  <dialog id="login-dialog">
+    <form id="login-form" method="dialog">
+      <h2>Admin-Login</h2>
+      <p class="hint">Nur für die Eltern, um Zahlungen abzuhaken und Tipps zu löschen.</p>
+      <label for="login-email">E-Mail</label>
+      <input id="login-email" type="email" autocomplete="username" required>
+      <label for="login-password">Passwort</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <p id="login-message" class="form-message error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="login-cancel" class="btn-secondary">Abbrechen</button>
+        <button type="submit" class="btn-primary">Anmelden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

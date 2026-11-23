@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Sicherheitsregeln für das Baby-Tippspiel.
+// In der Firebase-Konsole unter Firestore Database → Regeln einfügen und veröffentlichen.
+//
+// - Jeder darf Tipps lesen und neue Tipps anlegen (ohne Anmeldung).
+// - Neue Tipps werden streng geprüft (Name, Geschlecht, Datum im erlaubten Zeitraum).
+// - Nur Admins dürfen Tipps ändern (bezahlt abhaken), löschen und das Ergebnis eintragen.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // HIER die UID(s) der Admin-Konten eintragen (gleich wie ADMIN_UIDS in config.js)
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in [
+        'ADMIN_UID_HIER_EINTRAGEN'
+      ];
+    }
+
+    // Erlaubter Zeitraum für Tipps (errechneter Termin 01.01.2027 ± 28 Tage)
+    function validDate(d) {
+      return d is string
+        && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d >= '2026-12-04'
+        && d <= '2027-01-29';
+    }
+
+    function tippspielOffen() {
+      return !exists(/databases/$(database)/documents/settings/result)
+        || get(/databases/$(database)/documents/settings/result).data.date == null;
+    }
+
+    match /tips/{tipId} {
+      allow read: if true;
+
+      allow create: if tippspielOffen()
+        && request.resource.data.keys().hasOnly(['name', 'gender', 'date', 'paid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'gender', 'date', 'paid', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.gender in ['girl', 'boy']
+        && validDate(request.resource.data.date)
+        && request.resource.data.paid == false
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paid'])
+        && request.resource.data.paid is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    match /settings/result {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
