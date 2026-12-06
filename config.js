@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 window.TIPP_CONFIG = {
   SUPABASE_URL: "https://ofzeothrhgcbkrimjgqk.supabase.co",
-  SUPABASE_KEY: "",        // "anon"/"publishable" Key aus Supabase → Project Settings → API
+  SUPABASE_KEY: "sb_publishable_c6KPmeBu2IDIYxeqZf4Q5w_ZhAeIHgs",
 
   BABY_NAME: "Baby Hammerer",
   DUE_DATE: "2027-01-01",                 // errechneter Termin
