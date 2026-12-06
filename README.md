@@ -1,6 +1,6 @@
 # Baby-Tippspiel
 
-Gäste tippen Geschlecht und Geburtstag, ohne sich anzumelden. Der Einsatz ist 5 € pro Tipp, nur in bar.
+Gäste tippen Geschlecht und Geburtstag. Es gewinnt nur, wer beides genau richtig hat. Der Einsatz ist 5 € pro Tipp, nur in bar.
 Die Seite zeigt alle Tipps in einem Kalender. Der Admin-Bereich (`#admin`) ist mit einem Passwort geschützt.
 
 ## Dateien

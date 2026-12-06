@@ -117,7 +117,30 @@ td.r,th.r{text-align:right;white-space:nowrap}
 @media(max-width:900px){.hero,.cal-side,.adm-grid{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
 @media(max-width:600px){.facts{grid-template-columns:1fr}nav a.l{font-size:14px}nav a.l[href="#tippen"],nav a.l[href="#regeln"]{display:none}nav .wrap{gap:16px;flex-wrap:nowrap}.day{padding:4px;border-radius:9px}.day .n{font-size:12px}.day .pips i{width:5px;height:5px}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}.acts{justify-content:flex-start}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Animationen */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.card,.kpi,.facts div{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.card:hover,.kpi:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgb(30 30 20/.05),0 22px 44px -16px rgb(30 30 20/.22)}
+.overlay .card:hover,#tipForm:hover{transform:none}
+.day{transition:transform .25s,background .25s,border-color .25s}
+.day:not(.off):not(.empty):hover{transform:translateY(-2px) scale(1.04);z-index:1}
+.cal-grid.pop .day:not(.empty){animation:pop .55s cubic-bezier(.2,.8,.2,1.2) backwards;animation-delay:calc(var(--i)*12ms)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.cal-grid.pop .day .pips i{animation:pip .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*12ms + .3s)}
+@keyframes pip{from{transform:scale(0)}}
+.day.due::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 0 2px var(--sand);animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.22)}}
+.panel li{animation:slide .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*50ms)}
+@keyframes slide{from{opacity:0;transform:translateX(12px)}}
+.msg.ok,.msg.err{animation:drop .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+.winner{animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--sage) 40%,transparent)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--sage) 0%,transparent),0 20px 50px -20px var(--sage)}}
+.brand svg{animation:bob 4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes bob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.seg label:active{transform:scale(.97)}.btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="config.js"></script>
@@ -132,19 +155,19 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <main id="publicView">
   <section class="band" id="tippen"><div class="wrap hero">
     <div>
-      <h1 id="heroTitle">Das Baby-Tippspiel</h1>
-      <p class="lede">Wird es ein Mädchen oder ein Junge? An welchem Tag kommt es zur Welt? Gib deinen Tipp ab. Du musst dich nirgends anmelden, und wer am nächsten dran liegt, bekommt von uns eine Überraschung.</p>
-      <div class="facts">
+      <h1 id="heroTitle" class="rv">Das Baby-Tippspiel</h1>
+      <p class="lede rv" style="--d:.12s">Wird es ein Mädchen oder ein Junge? An welchem Tag kommt es zur Welt? Gib deinen Tipp ab. Wer Geschlecht und Geburtstag richtig tippt, bekommt von uns eine Überraschung.</p>
+      <div class="facts rv" style="--d:.24s">
         <div><b id="fDue">1. Jan. 2027</b><span>Errechneter Termin</span></div>
         <div><b id="fCount">0</b><span>Tipps bisher</span></div>
         <div><b id="fLeft">–</b><span id="fLeftLab">bis Tippschluss</span></div>
       </div>
-      <div class="split" aria-label="Verteilung der Tipps">
-        <div class="bar"><i id="barW" style="width:50%;background:var(--w)"></i><i id="barM" style="width:50%;background:var(--m)"></i></div>
+      <div class="split rv" style="--d:.36s" aria-label="Verteilung der Tipps">
+        <div class="bar"><i id="barW" style="width:0;background:var(--w)"></i><i id="barM" style="width:0;background:var(--m)"></i></div>
         <div class="lab"><span id="labW">Mädchen 0 %</span><span id="labM">Junge 0 %</span></div>
       </div>
     </div>
-    <form class="card" id="tipForm" novalidate>
+    <form class="card rv" style="--d:.2s" id="tipForm" novalidate>
       <h3>Dein Tipp</h3>
       <p class="sub">Pro Tipp <b id="stakeTxt">5 €</b>, nur in bar. Du kannst so viele Tipps abgeben, wie du möchtest.</p>
       <label class="f" for="tName">Dein Name</label>
@@ -164,7 +187,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
   <section class="band" id="kalender" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
     <div id="winnerBox"></div>
-    <div class="cal-head">
+    <div class="cal-head rv">
       <div><h2>Alle Tipps im Kalender</h2><p style="color:var(--muted);margin-top:10px">Tippe auf einen Tag, um zu sehen, wer ihn getippt hat.</p></div>
       <div class="legend"><span><i style="background:var(--w)"></i>Mädchen</span><span><i style="background:var(--m)"></i>Junge</span><span><i style="box-shadow:inset 0 0 0 2px var(--sand)"></i>Errechneter Termin</span></div>
     </div>
@@ -175,13 +198,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
   </div></section>
 
   <section class="band" id="regeln"><div class="wrap">
-    <h2>So funktioniert's</h2>
+    <h2 class="rv">So funktioniert's</h2>
     <div class="rules">
-      <div><b>5 € pro Tipp</b><p>Der Einsatz wird nur bar bezahlt, direkt bei uns. Erst dann zählt der Tipp.</p></div>
-      <div><b>Mehrere Tipps</b><p>Du kannst beliebig viele Tipps abgeben. Jeder weitere Tipp kostet wieder 5 €.</p></div>
-      <div><b>Bis 24. Dezember</b><p>Danach ist Tippschluss. Mehrere Personen dürfen denselben Tag tippen.</p></div>
-      <div><b>Die Wertung</b><p>Zuerst muss das Geschlecht stimmen. Danach gewinnt, wer am nächsten am Geburtstag liegt. Bei Gleichstand gibt es mehrere Gewinner.</p></div>
-      <div><b>Der Gewinn</b><p>Die Gewinnerin oder der Gewinner bekommt von uns eine Überraschung.</p></div>
+      <div class="rv" style="--d:0.0s"><b>5 € pro Tipp</b><p>Der Einsatz wird nur bar bezahlt, direkt bei uns. Erst dann zählt der Tipp.</p></div>
+      <div class="rv" style="--d:0.1s"><b>Mehrere Tipps</b><p>Du kannst beliebig viele Tipps abgeben. Jeder weitere Tipp kostet wieder 5 €.</p></div>
+      <div class="rv" style="--d:0.2s"><b>Bis 24. Dezember</b><p>Danach ist Tippschluss. Mehrere Personen dürfen denselben Tag tippen.</p></div>
+      <div class="rv" style="--d:0.3s"><b>Die Wertung</b><p>Es gewinnt nur, wer beides richtig hat: das Geschlecht und den genauen Geburtstag. Liegen mehrere richtig, gibt es mehrere Gewinner.</p></div>
+      <div class="rv" style="--d:0.4s"><b>Der Gewinn</b><p>Die Gewinnerin oder der Gewinner bekommt von uns eine Überraschung.</p></div>
     </div>
   </div></section>
 </main>
@@ -211,7 +234,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
         </div>
         <div style="display:grid;gap:24px">
           <div><h3>Pro Person</h3><div class="tbl" style="margin-top:14px"><table class="stack"><thead><tr><th>Name</th><th class="r">Tipps</th><th class="r">Bezahlt</th><th class="r">Offen</th></tr></thead><tbody id="pRows"></tbody></table></div></div>
-          <form class="card" id="resForm"><h3>Das Baby ist da</h3><p class="sub">Trag das Ergebnis ein. Danach werden die Gewinner öffentlich angezeigt und keine Tipps mehr angenommen.</p>
+          <form class="card" id="resForm"><h3>Das Baby ist da</h3><p class="sub">Trag das Ergebnis ein. Gewinner ist, wer Geschlecht und Datum genau richtig hat. Danach werden die Gewinner öffentlich angezeigt und keine Tipps mehr angenommen.</p>
             <div class="seg"><div class="w"><input type="radio" name="rg" id="rW" value="w"><label for="rW">Mädchen</label></div><div class="m"><input type="radio" name="rg" id="rM" value="m"><label for="rM">Junge</label></div></div>
             <label class="f" for="rDate">Geburtstag</label><input type="date" id="rDate">
             <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" id="rClear">Zurücksetzen</button></div>
@@ -222,7 +245,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   </div></section>
 </main>
 
-<footer class="band" style="padding-block:28px"><div class="wrap"><span id="footName">Baby-Tippspiel</span><span>Einsatz nur in bar · keine Anmeldung nötig</span></div></footer>
+<footer class="band" style="padding-block:28px"><div class="wrap"><span id="footName">Baby-Tippspiel</span><span>Einsatz 5 € pro Tipp, nur in bar</span></div></footer>
 
 <div class="overlay" id="ov"><div class="card" role="dialog" aria-modal="true" id="ovCard"></div></div>
 
@@ -278,11 +301,17 @@ const api=DEMO?{
 /* ── Gewinner ── */
 function winners(tips,res){
   if(!res?.result_date)return null;
-  const target=pd(res.result_date).getTime();
-  let pool=tips.filter(t=>t.gender===res.result_gender);if(!pool.length)pool=tips;if(!pool.length)return{list:[],diff:0};
-  const dist=t=>Math.round(Math.abs(pd(t.birth_date).getTime()-target)/864e5);
-  const min=Math.min(...pool.map(dist));return{list:pool.filter(t=>dist(t)===min),diff:min};
+  return{list:tips.filter(t=>t.gender===res.result_gender&&t.birth_date===res.result_date)};
 }
+
+/* ── Animation-Helfer ── */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el,to){const from=+el.textContent||0;if(RM||from===to){el.textContent=to;return}const t0=performance.now(),dur=900;
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const revealObs="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");revealObs.unobserve(e.target)}},{threshold:.12}):null;
+const reveal=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>revealObs?revealObs.observe(el):el.classList.add("in"));
+let calPopped=false;
+const calObs="IntersectionObserver" in window?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!calPopped){calPopped=true;const g=$("#calendar");g.classList.add("pop");setTimeout(()=>g.classList.remove("pop"),1600);calObs.disconnect()}},{threshold:.15}):null;
 
 /* ── Öffentliche Ansicht ── */
 let TIPS=[],RESULT={},SEL=null;const mine=new Set(store.get("tipp_mine",[]));
@@ -319,7 +348,7 @@ function renderCal(){
       const w=list.filter(t=>t.gender==="w").length,mm=list.length-w;
       const pips=list.length>6?`<i style="background:var(--w)"></i><em>${w}</em><i style="background:var(--m)"></i><em>${mm}</em>`:list.map(t=>`<i style="background:var(--${t.gender})"></i>`).join("");
       const cls=["day",list.length&&"has",k===C.DUE_DATE&&"due",k===SEL&&"sel",k===RESULT.result_date&&"born",off&&"off"].filter(Boolean).join(" ");
-      cells+=`<button type="button" class="${cls}" data-k="${k}" ${off?"disabled":""} aria-label="${fmt(k)}: ${list.length} Tipps"><span class="n">${d}</span><span class="pips">${pips}</span></button>`;
+      cells+=`<button type="button" class="${cls}" style="--i:${d+first}" data-k="${k}" ${off?"disabled":""} aria-label="${fmt(k)}: ${list.length} Tipps"><span class="n">${d}</span><span class="pips">${pips}</span></button>`;
     }
     return `<div class="month"><h3>${m.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</h3><div class="wd">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")}</div><div class="days">${cells}</div></div>`;
   }).join("");
@@ -335,15 +364,15 @@ function renderPanel(by){
   const list=by[SEL]||[];
   $("#pTitle").textContent=fmt(SEL,{weekday:"long",day:"numeric",month:"long"});
   $("#pSub").textContent=list.length?`${list.length} ${list.length===1?"Tipp":"Tipps"}`+(SEL===C.DUE_DATE?" · errechneter Termin":""):"Diesen Tag hat noch niemand getippt.";
-  $("#pList").innerHTML=list.map(t=>`<li class="${mine.has(t.id)?"mine":""}"><i style="background:var(--${t.gender})"></i><span style="flex:1">${esc(t.name)}</span><span style="color:var(--muted);font-size:13px">${gName(t.gender)}</span></li>`).join("");
+  $("#pList").innerHTML=list.map((t,i)=>`<li class="${mine.has(t.id)?"mine":""}" style="--i:${i}"><i style="background:var(--${t.gender})"></i><span style="flex:1">${esc(t.name)}</span><span style="color:var(--muted);font-size:13px">${gName(t.gender)}</span></li>`).join("");
 }
 function renderStats(){
-  $("#fCount").textContent=TIPS.length;
+  countUp($("#fCount"),TIPS.length);
   const w=TIPS.filter(t=>t.gender==="w").length,pw=TIPS.length?Math.round(w/TIPS.length*100):50;
   $("#barW").style.width=pw+"%";$("#barM").style.width=(100-pw)+"%";
   $("#labW").textContent=`Mädchen ${TIPS.length?pw:0} % (${w})`;$("#labM").textContent=`Junge ${TIPS.length?100-pw:0} % (${TIPS.length-w})`;
   const win=winners(TIPS,RESULT);
-  $("#winnerBox").innerHTML=win?`<div class="winner"><p style="opacity:.85">${esc(gName(RESULT.result_gender))}, geboren am ${esc(fmt(RESULT.result_date))}</p><h2 style="margin-top:6px">${win.list.length?(win.list.length>1?"Die Gewinner: ":"Gewonnen hat ")+win.list.map(t=>esc(t.name)).join(", "):"Leider hat niemand getippt."}</h2>${win.list.length?`<p style="margin-top:8px;opacity:.85">${win.diff===0?"Auf den Tag genau!":`Nur ${win.diff} ${win.diff===1?"Tag":"Tage"} daneben.`}</p>`:""}</div>`:"";
+  $("#winnerBox").innerHTML=win?`<div class="winner"><p style="opacity:.85">${esc(gName(RESULT.result_gender))}, geboren am ${esc(fmt(RESULT.result_date))}</p><h2 style="margin-top:6px">${win.list.length?(win.list.length>1?"Die Gewinner: ":"Gewonnen hat ")+win.list.map(t=>esc(t.name)).join(", "):"Diesmal hat niemand beides richtig getippt."}</h2><p style="margin-top:8px;opacity:.85">${win.list.length?"Geschlecht und Geburtstag auf den Tag genau richtig. Herzlichen Glückwunsch!":"Danke an alle fürs Mitraten!"}</p></div>`:"";
   if(RESULT.result_date){$("#tSubmit").disabled=true;$("#tSubmit").textContent="Das Baby ist da";}
 }
 async function loadPublic(){
@@ -451,10 +480,10 @@ $("#csvBtn").addEventListener("click",async()=>{
 $("#resForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#rMsg");
   const g=document.querySelector("input[name=rg]:checked")?.value,d=$("#rDate").value;
   if(!g||!d){m.className="msg err";m.textContent="Bitte Geschlecht und Datum angeben.";return}
-  try{await api.setResult(PW,g,d);await loadAdmin();const w=winners(ATIPS,RESULT);m.className="msg ok";m.textContent=w.list.length?"Gewinner: "+w.list.map(t=>t.name).join(", ")+(w.list.some(t=>!t.paid)?" (Achtung: nicht alle Tipps sind als bezahlt markiert)":""):"Gespeichert."}catch(x){m.className="msg err";m.textContent=x.message}});
+  try{await api.setResult(PW,g,d);await loadAdmin();const w=winners(ATIPS,RESULT);m.className="msg ok";m.textContent=w.list.length?"Gewinner: "+w.list.map(t=>t.name).join(", ")+(w.list.some(t=>!t.paid)?" (Achtung: nicht alle Gewinner-Tipps sind als bezahlt markiert)":""):"Gespeichert. Niemand hat beides richtig getippt."}catch(x){m.className="msg err";m.textContent=x.message}});
 $("#rClear").addEventListener("click",()=>guard(async()=>{await api.setResult(PW,null,null);$("#rW").checked=$("#rM").checked=false;$("#rMsg").className="msg"}));
 
-window.addEventListener("hashchange",route);route();
+window.addEventListener("hashchange",route);route();reveal();if(calObs)calObs.observe($("#calendar"));
 }
 </script>
 </body>
