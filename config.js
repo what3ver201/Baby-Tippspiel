@@ -4,7 +4,7 @@
 //  Tipps werden nur im eigenen Browser gespeichert (Admin-Passwort: demo).
 // ─────────────────────────────────────────────────────────────
 window.TIPP_CONFIG = {
-  SUPABASE_URL: "",        // z. B. "https://abcdefgh.supabase.co"
+  SUPABASE_URL: "https://ofzeothrhgcbkrimjgqk.supabase.co",
   SUPABASE_KEY: "",        // "anon"/"publishable" Key aus Supabase → Project Settings → API
 
   BABY_NAME: "Baby Hammerer",

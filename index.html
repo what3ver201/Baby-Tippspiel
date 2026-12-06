@@ -252,7 +252,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <script>
 {
 const C=Object.assign({BABY_NAME:"Baby",DUE_DATE:"2027-01-01",DEADLINE:"2026-12-24T23:59:59+01:00",RANGE_FROM:"2026-12-01",RANGE_TO:"2027-01-31",STAKE:5},window.TIPP_CONFIG||{});
-const DEMO=!C.SUPABASE_URL;
+const DEMO=!(C.SUPABASE_URL&&C.SUPABASE_KEY);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
