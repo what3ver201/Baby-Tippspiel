@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby Tippspiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: zart, ruhig, edel – wie eine gute Geburtsanzeige, aber als Werkzeug.
+   IDEA: eine Briefkarte aus Büttenpapier mit Kalenderblatt.
+   PICTURE: der große Doppelkalender Dez/Jan mit Tipp-Punkten, Termin als Ring.
+   COLOUR and TYPE: Steinweiß, Salbei, Sand; Altrosa/Taubenblau nur als Tipp-Marker. Cormorant + Manrope.
+   LAYOUT: Titel + Fakten | Tipp-Karte, darunter Kalender-Band, Regeln, Footer. #admin als eigene Ansicht. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f1ec,#151815);--surface:light-dark(#fffdf9,#1d211d);--line:light-dark(#e3ddd3,#2e342e);
+  --ink:light-dark(#22261f,#ecebe5);--muted:light-dark(#6b6d63,#a3a69b);
+  --sage:light-dark(#5f7564,#9db4a2);--sage-soft:light-dark(#e6ece5,#243026);--sand:light-dark(#d8c9ae,#5d5444);
+  --w:light-dark(#b88782,#d6a8a2);--m:light-dark(#6f8aa0,#9cb5c9);--w-soft:light-dark(#f3e6e3,#3a2c2a);--m-soft:light-dark(#e3eaf0,#26313a);
+  --danger:light-dark(#a3483b,#e48f82);--shadow:0 1px 2px rgb(30 30 20/.04),0 12px 32px -12px rgb(30 30 20/.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:24px}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;padding:14px max(5vw,16px);flex-wrap:wrap}
+.brand{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav a.l{text-decoration:none;color:var(--muted);font-weight:500;font-size:15px}nav a.l:hover{color:var(--ink)}
+.demo{background:var(--sand);color:#2a261d;text-align:center;font-size:14px;padding:8px 16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:start}
+.lede{font-size:18px;color:var(--muted);max-width:52ch;margin-top:20px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:36px}
+.facts div{background:var(--surface);padding:18px 20px}
+.facts b{display:block;font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600;line-height:1.1;white-space:nowrap}
+.facts span{font-size:13px;color:var(--muted)}
+.split{margin-top:28px}.split .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.split .bar i{display:block;transition:width .6s}.split .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);box-shadow:var(--shadow)}
+.card h3{margin-bottom:6px}.card .sub{color:var(--muted);font-size:15px;margin-bottom:24px}
+label.f{display:block;font-weight:600;font-size:14px;margin:18px 0 8px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px}
+input:focus,select:focus,textarea:focus,button:focus-visible,.day:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:600;background:var(--bg);transition:.2s}
+.seg label .dot{width:12px;height:12px;border-radius:50%}
+.seg input:checked+label{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.seg .w input:checked+label{color:var(--w);background:var(--w-soft)}.seg .m input:checked+label{color:var(--m);background:var(--m-soft)}
+.seg input:focus-visible+label{outline:2px solid var(--sage);outline-offset:2px}
+.btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:14px;min-height:48px;padding:12px 22px;cursor:pointer;background:var(--sage);color:var(--surface);transition:.2s}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:38px;padding:6px 14px;font-size:14px;border-radius:10px}
+.btn.danger{background:var(--danger)}.btn.full{width:100%;margin-top:26px}
+.hint{font-size:13px;color:var(--muted);margin-top:14px}
+.msg{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:15px;display:none}
+.msg.ok{display:block;background:var(--sage-soft)}.msg.err{display:block;background:var(--w-soft);color:var(--danger)}
+.cal-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+.cal-side{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.month h3{margin-bottom:14px}
+.wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd span{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
+.day{aspect-ratio:1/1.05;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:inherit;color:inherit;text-align:left;position:relative}
+.day.off{opacity:.3;cursor:default}.day.empty{visibility:hidden}
+.day .n{font-size:14px;font-weight:600}
+.day .pips{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.day .pips i{width:7px;height:7px;border-radius:50%}
+.day .pips em{font-style:normal;font-size:11px;color:var(--muted)}
+.day.has{background:var(--surface);border-color:var(--line)}
+.day.due{box-shadow:inset 0 0 0 2px var(--sand)}
+.day.sel{border-color:var(--sage);box-shadow:inset 0 0 0 1px var(--sage)}
+.day.born{background:var(--sage);color:var(--surface)}
+.panel{position:sticky;top:90px}
+.panel ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;max-height:420px;overflow:auto}
+.panel li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.panel li i{width:10px;height:10px;border-radius:50%;flex:none}
+.panel li.mine{box-shadow:inset 0 0 0 1px var(--sage)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin-top:32px}
+.rules div{border-top:1px solid var(--ink);padding-top:16px}
+.rules b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;margin-bottom:6px}
+.rules p{color:var(--muted);font-size:15px}
+.winner{background:var(--sage);color:var(--surface);border-radius:24px;padding:28px 32px;margin-bottom:32px}
+.winner h2{font-size:34px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Admin */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin:28px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:36px;line-height:1.1;white-space:nowrap}.kpi span{color:var(--muted);font-size:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}
+.tools input{max-width:280px}.tools .seg2{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg2 button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer}
+.seg2 button.on{background:var(--sage-soft);color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right;white-space:nowrap}
+.tbl{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 10px;overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pill.w{background:var(--w-soft);color:var(--w)}.pill.m{background:var(--m-soft);color:var(--m)}
+.pay{font:inherit;font-size:13px;font-weight:600;border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--muted);white-space:nowrap}
+.pay.on{background:var(--sage);color:var(--surface);border-color:var(--sage)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.adm-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.overlay{position:fixed;inset:0;background:rgb(10 12 10/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex}.overlay .card{width:min(460px,100%);max-height:90vh;overflow:auto}
+.login{max-width:420px;margin:0 auto}
+[hidden]{display:none!important}
+@media(max-width:900px){.hero,.cal-side,.adm-grid{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.facts{grid-template-columns:1fr}nav a.l{font-size:14px}nav a.l[href="#tippen"],nav a.l[href="#regeln"]{display:none}nav .wrap{gap:16px;flex-wrap:nowrap}.day{padding:4px;border-radius:9px}.day .n{font-size:12px}.day .pips i{width:5px;height:5px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}.acts{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Demo-Modus: Tipps werden nur in diesem Browser gespeichert. Admin-Passwort: <b>demo</b></div>
+<nav><div class="wrap">
+  <a class="brand" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 14.5c1.5 2.4 8.5 2.4 10 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></svg><span id="brandName">Baby Tippspiel</span></a>
+  <a class="l" href="#tippen">Tippen</a><a class="l" href="#kalender">Kalender</a><a class="l" href="#regeln">Regeln</a><a class="l" href="#admin">Admin</a>
+</div></nav>
+
+<main id="publicView">
+  <section class="band" id="tippen"><div class="wrap hero">
+    <div>
+      <h1 id="heroTitle">Das Baby-Tippspiel</h1>
+      <p class="lede">Wird es ein Mädchen oder ein Junge? An welchem Tag kommt es zur Welt? Gib deinen Tipp ab. Du musst dich nirgends anmelden, und wer am nächsten dran liegt, bekommt von uns eine Überraschung.</p>
+      <div class="facts">
+        <div><b id="fDue">1. Jan. 2027</b><span>Errechneter Termin</span></div>
+        <div><b id="fCount">0</b><span>Tipps bisher</span></div>
+        <div><b id="fLeft">–</b><span id="fLeftLab">bis Tippschluss</span></div>
+      </div>
+      <div class="split" aria-label="Verteilung der Tipps">
+        <div class="bar"><i id="barW" style="width:50%;background:var(--w)"></i><i id="barM" style="width:50%;background:var(--m)"></i></div>
+        <div class="lab"><span id="labW">Mädchen 0 %</span><span id="labM">Junge 0 %</span></div>
+      </div>
+    </div>
+    <form class="card" id="tipForm" novalidate>
+      <h3>Dein Tipp</h3>
+      <p class="sub">Pro Tipp <b id="stakeTxt">5 €</b>, nur in bar. Du kannst so viele Tipps abgeben, wie du möchtest.</p>
+      <label class="f" for="tName">Dein Name</label>
+      <input id="tName" autocomplete="name" placeholder="Vor- und Nachname" maxlength="60" required>
+      <label class="f" id="gLab">Geschlecht</label>
+      <div class="seg" role="radiogroup" aria-labelledby="gLab">
+        <div class="w"><input type="radio" name="g" id="gW" value="w"><label for="gW"><i class="dot" style="background:var(--w)"></i>Mädchen</label></div>
+        <div class="m"><input type="radio" name="g" id="gM" value="m"><label for="gM"><i class="dot" style="background:var(--m)"></i>Junge</label></div>
+      </div>
+      <label class="f" for="tDate">Geburtstag</label>
+      <input type="date" id="tDate" required>
+      <button class="btn full" id="tSubmit" type="submit">Tipp abgeben</button>
+      <div class="msg" id="tMsg" role="status"></div>
+      <p class="hint" id="tHint">Tippschluss: 24. Dezember 2026. Der Tipp gilt, sobald die 5 € bei uns sind.</p>
+    </form>
+  </div></section>
+
+  <section class="band" id="kalender" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
+    <div id="winnerBox"></div>
+    <div class="cal-head">
+      <div><h2>Alle Tipps im Kalender</h2><p style="color:var(--muted);margin-top:10px">Tippe auf einen Tag, um zu sehen, wer ihn getippt hat.</p></div>
+      <div class="legend"><span><i style="background:var(--w)"></i>Mädchen</span><span><i style="background:var(--m)"></i>Junge</span><span><i style="box-shadow:inset 0 0 0 2px var(--sand)"></i>Errechneter Termin</span></div>
+    </div>
+    <div class="cal-side">
+      <div class="cal-grid" id="calendar"></div>
+      <aside class="card panel" id="dayPanel"><h3 id="pTitle">Tag wählen</h3><p class="sub" id="pSub" style="margin:0">Wähle einen Tag im Kalender.</p><ul id="pList"></ul></aside>
+    </div>
+  </div></section>
+
+  <section class="band" id="regeln"><div class="wrap">
+    <h2>So funktioniert's</h2>
+    <div class="rules">
+      <div><b>5 € pro Tipp</b><p>Der Einsatz wird nur bar bezahlt, direkt bei uns. Erst dann zählt der Tipp.</p></div>
+      <div><b>Mehrere Tipps</b><p>Du kannst beliebig viele Tipps abgeben. Jeder weitere Tipp kostet wieder 5 €.</p></div>
+      <div><b>Bis 24. Dezember</b><p>Danach ist Tippschluss. Mehrere Personen dürfen denselben Tag tippen.</p></div>
+      <div><b>Die Wertung</b><p>Zuerst muss das Geschlecht stimmen. Danach gewinnt, wer am nächsten am Geburtstag liegt. Bei Gleichstand gibt es mehrere Gewinner.</p></div>
+      <div><b>Der Gewinn</b><p>Die Gewinnerin oder der Gewinner bekommt von uns eine Überraschung.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<main id="adminView" hidden>
+  <section class="band"><div class="wrap">
+    <div id="loginBox" class="card login">
+      <h3>Admin-Bereich</h3><p class="sub">Nur für die Eltern. Bitte Passwort eingeben.</p>
+      <form id="loginForm"><label class="f" for="aPw">Passwort</label><input type="password" id="aPw" autocomplete="current-password">
+      <button class="btn full" type="submit">Anmelden</button><div class="msg" id="lMsg"></div></form>
+    </div>
+    <div id="adminBox" hidden>
+      <div class="cal-head" style="margin:0"><div><h2>Übersicht &amp; Kasse</h2><p style="color:var(--muted);margin-top:8px">Hier hakst du ab, wer schon bar bezahlt hat.</p></div>
+        <div class="tools" style="margin:0"><button class="btn sm" id="addBtn" type="button">Tipp hinzufügen</button><button class="btn sm ghost" id="csvBtn" type="button">Als CSV kopieren</button><button class="btn sm ghost" id="logoutBtn" type="button">Abmelden</button></div></div>
+      <div class="kpis">
+        <div class="kpi"><b id="kTips">0</b><span>Tipps gesamt</span></div>
+        <div class="kpi"><b id="kPeople">0</b><span>Personen</span></div>
+        <div class="kpi"><b id="kPaid">0 €</b><span>Bar kassiert</span></div>
+        <div class="kpi"><b id="kOpen">0 €</b><span>Noch offen</span></div>
+      </div>
+      <div class="adm-grid">
+        <div>
+          <h3>Alle Tipps</h3>
+          <div class="tools"><input id="aSearch" placeholder="Name suchen…" aria-label="Name suchen">
+            <div class="seg2" id="aFilter"><button class="on" data-f="all" type="button">Alle</button><button data-f="open" type="button">Offen</button><button data-f="paid" type="button">Bezahlt</button></div></div>
+          <div class="tbl"><table class="stack"><thead><tr><th>Name</th><th>Tipp</th><th>Abgegeben</th><th>Bezahlt</th><th class="r">Aktionen</th></tr></thead><tbody id="aRows"></tbody></table></div>
+        </div>
+        <div style="display:grid;gap:24px">
+          <div><h3>Pro Person</h3><div class="tbl" style="margin-top:14px"><table class="stack"><thead><tr><th>Name</th><th class="r">Tipps</th><th class="r">Bezahlt</th><th class="r">Offen</th></tr></thead><tbody id="pRows"></tbody></table></div></div>
+          <form class="card" id="resForm"><h3>Das Baby ist da</h3><p class="sub">Trag das Ergebnis ein. Danach werden die Gewinner öffentlich angezeigt und keine Tipps mehr angenommen.</p>
+            <div class="seg"><div class="w"><input type="radio" name="rg" id="rW" value="w"><label for="rW">Mädchen</label></div><div class="m"><input type="radio" name="rg" id="rM" value="m"><label for="rM">Junge</label></div></div>
+            <label class="f" for="rDate">Geburtstag</label><input type="date" id="rDate">
+            <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" id="rClear">Zurücksetzen</button></div>
+            <div class="msg" id="rMsg"></div></form>
+        </div>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="band" style="padding-block:28px"><div class="wrap"><span id="footName">Baby-Tippspiel</span><span>Einsatz nur in bar · keine Anmeldung nötig</span></div></footer>
+
+<div class="overlay" id="ov"><div class="card" role="dialog" aria-modal="true" id="ovCard"></div></div>
+
+<script>
+{
+const C=Object.assign({BABY_NAME:"Baby",DUE_DATE:"2027-01-01",DEADLINE:"2026-12-24T23:59:59+01:00",RANGE_FROM:"2026-12-01",RANGE_TO:"2027-01-31",STAKE:5},window.TIPP_CONFIG||{});
+const DEMO=!C.SUPABASE_URL;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt=(s,o={day:"numeric",month:"long",year:"numeric"})=>pd(s).toLocaleDateString("de-DE",o);
+const fmtTs=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const eur=n=>n.toLocaleString("de-DE")+" €";
+const gName=g=>g==="w"?"Mädchen":"Junge";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const closed=()=>Date.now()>new Date(C.DEADLINE).getTime();
+
+/* ── Datenschicht: Supabase oder Demo ── */
+async function rpc(fn,args={}){
+  const h={"Content-Type":"application/json",apikey:C.SUPABASE_KEY};
+  if(C.SUPABASE_KEY.startsWith("eyJ"))h.Authorization="Bearer "+C.SUPABASE_KEY;
+  const r=await fetch(C.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args)});
+  const t=await r.text();const j=t?JSON.parse(t):null;
+  if(!r.ok)throw new Error(j?.message||"Verbindungsfehler");return j;
+}
+const demoDb=()=>store.get("tipp_demo",{tips:[],result:{result_gender:null,result_date:null}});
+const demoSave=d=>store.set("tipp_demo",d);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+const api=DEMO?{
+  async tips(){return demoDb().tips.map(({paid,paid_at,note,...t})=>t)},
+  async result(){return demoDb().result},
+  async submit(n,g,d){if(closed())throw new Error("Tippschluss ist vorbei.");const db=demoDb();if(db.result.result_date)throw new Error("Das Baby ist schon da.");const id=uid();db.tips.push({id,name:n,gender:g,birth_date:d,paid:false,paid_at:null,note:null,created_at:new Date().toISOString()});demoSave(db);return id},
+  async login(pw){return pw==="demo"},
+  async adminTips(){return demoDb().tips},
+  async setPaid(pw,id,p){const db=demoDb();const t=db.tips.find(x=>x.id===id);if(t){t.paid=p;t.paid_at=p?new Date().toISOString():null}demoSave(db)},
+  async saveTip(pw,o){const db=demoDb();let t=db.tips.find(x=>x.id===o.id);if(!t){t={id:uid(),created_at:new Date().toISOString(),paid_at:null};db.tips.push(t)}
+    if(o.paid&&!t.paid)t.paid_at=new Date().toISOString();if(!o.paid)t.paid_at=null;Object.assign(t,{name:o.name,gender:o.gender,birth_date:o.date,paid:o.paid,note:o.note||null});demoSave(db)},
+  async del(pw,id){const db=demoDb();db.tips=db.tips.filter(x=>x.id!==id);demoSave(db)},
+  async setResult(pw,g,d){const db=demoDb();db.result={result_gender:g,result_date:d};demoSave(db)}
+}:{
+  tips:()=>rpc("public_tips"),
+  async result(){const r=await rpc("public_result");return r?.[0]||{}},
+  submit:(n,g,d)=>rpc("submit_tip",{p_name:n,p_gender:g,p_date:d}),
+  login:pw=>rpc("admin_login",{pw}),
+  adminTips:pw=>rpc("admin_tips",{pw}),
+  setPaid:(pw,id,p)=>rpc("admin_set_paid",{pw,p_id:id,p_paid:p}),
+  saveTip:(pw,o)=>rpc("admin_save_tip",{pw,p_id:o.id||null,p_name:o.name,p_gender:o.gender,p_date:o.date,p_paid:o.paid,p_note:o.note||null}),
+  del:(pw,id)=>rpc("admin_delete_tip",{pw,p_id:id}),
+  setResult:(pw,g,d)=>rpc("admin_set_result",{pw,p_gender:g,p_date:d})
+};
+
+/* ── Gewinner ── */
+function winners(tips,res){
+  if(!res?.result_date)return null;
+  const target=pd(res.result_date).getTime();
+  let pool=tips.filter(t=>t.gender===res.result_gender);if(!pool.length)pool=tips;if(!pool.length)return{list:[],diff:0};
+  const dist=t=>Math.round(Math.abs(pd(t.birth_date).getTime()-target)/864e5);
+  const min=Math.min(...pool.map(dist));return{list:pool.filter(t=>dist(t)===min),diff:min};
+}
+
+/* ── Öffentliche Ansicht ── */
+let TIPS=[],RESULT={},SEL=null;const mine=new Set(store.get("tipp_mine",[]));
+document.title=C.BABY_NAME+" Tippspiel";
+$("#brandName").textContent=C.BABY_NAME;$("#footName").textContent=C.BABY_NAME+" · Tippspiel";
+$("#heroTitle").textContent=C.BABY_NAME+": das Tippspiel";
+$("#fDue").textContent=fmt(C.DUE_DATE,{day:"numeric",month:"short",year:"numeric"});
+$("#stakeTxt").textContent=eur(C.STAKE);
+$("#tDate").min=C.RANGE_FROM;$("#tDate").max=C.RANGE_TO;
+$("#tHint").textContent=`Tippschluss: ${new Date(C.DEADLINE).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}. Der Tipp gilt, sobald die ${eur(C.STAKE)} bei uns sind.`;
+$("#demoBar").hidden=!DEMO;
+$("#tName").value=store.get("tipp_name","");
+
+function countdown(){
+  const ms=new Date(C.DEADLINE).getTime()-Date.now();
+  if(ms<=0){$("#fLeft").textContent="vorbei";$("#fLeftLab").textContent="Tippschluss";$("#tSubmit").disabled=true;$("#tSubmit").textContent="Tippschluss ist vorbei";return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+  $("#fLeft").textContent=d>0?`${d} T. ${h} Std.`:`${h} Std. ${Math.floor(ms%36e5/6e4)} Min.`;
+}
+countdown();const cdTimer=setInterval(countdown,30000);
+
+function months(){
+  const a=pd(C.RANGE_FROM),b=pd(C.RANGE_TO);const out=[];
+  for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b;d=new Date(d.getFullYear(),d.getMonth()+1,1))out.push(new Date(d));return out;
+}
+function renderCal(){
+  const by={};for(const t of TIPS)(by[t.birth_date]??=[]).push(t);
+  const lo=C.RANGE_FROM,hi=C.RANGE_TO;
+  $("#calendar").innerHTML=months().map(m=>{
+    const first=(new Date(m.getFullYear(),m.getMonth(),1).getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    let cells="";for(let i=0;i<first;i++)cells+='<span class="day empty"></span>';
+    for(let d=1;d<=len;d++){
+      const k=ymd(new Date(m.getFullYear(),m.getMonth(),d)),list=by[k]||[],off=k<lo||k>hi;
+      const w=list.filter(t=>t.gender==="w").length,mm=list.length-w;
+      const pips=list.length>6?`<i style="background:var(--w)"></i><em>${w}</em><i style="background:var(--m)"></i><em>${mm}</em>`:list.map(t=>`<i style="background:var(--${t.gender})"></i>`).join("");
+      const cls=["day",list.length&&"has",k===C.DUE_DATE&&"due",k===SEL&&"sel",k===RESULT.result_date&&"born",off&&"off"].filter(Boolean).join(" ");
+      cells+=`<button type="button" class="${cls}" data-k="${k}" ${off?"disabled":""} aria-label="${fmt(k)}: ${list.length} Tipps"><span class="n">${d}</span><span class="pips">${pips}</span></button>`;
+    }
+    return `<div class="month"><h3>${m.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</h3><div class="wd">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")}</div><div class="days">${cells}</div></div>`;
+  }).join("");
+  renderPanel(by);
+}
+function renderPanel(by){
+  if(!SEL){
+    const top=Object.entries(by).sort((a,b)=>b[1].length-a[1].length)[0];
+    $("#pTitle").textContent="Tag wählen";
+    $("#pSub").textContent=top?`Am häufigsten getippt: ${fmt(top[0])} (${top[1].length}×).`:"Noch keine Tipps. Sei die oder der Erste!";
+    $("#pList").innerHTML="";return;
+  }
+  const list=by[SEL]||[];
+  $("#pTitle").textContent=fmt(SEL,{weekday:"long",day:"numeric",month:"long"});
+  $("#pSub").textContent=list.length?`${list.length} ${list.length===1?"Tipp":"Tipps"}`+(SEL===C.DUE_DATE?" · errechneter Termin":""):"Diesen Tag hat noch niemand getippt.";
+  $("#pList").innerHTML=list.map(t=>`<li class="${mine.has(t.id)?"mine":""}"><i style="background:var(--${t.gender})"></i><span style="flex:1">${esc(t.name)}</span><span style="color:var(--muted);font-size:13px">${gName(t.gender)}</span></li>`).join("");
+}
+function renderStats(){
+  $("#fCount").textContent=TIPS.length;
+  const w=TIPS.filter(t=>t.gender==="w").length,pw=TIPS.length?Math.round(w/TIPS.length*100):50;
+  $("#barW").style.width=pw+"%";$("#barM").style.width=(100-pw)+"%";
+  $("#labW").textContent=`Mädchen ${TIPS.length?pw:0} % (${w})`;$("#labM").textContent=`Junge ${TIPS.length?100-pw:0} % (${TIPS.length-w})`;
+  const win=winners(TIPS,RESULT);
+  $("#winnerBox").innerHTML=win?`<div class="winner"><p style="opacity:.85">${esc(gName(RESULT.result_gender))}, geboren am ${esc(fmt(RESULT.result_date))}</p><h2 style="margin-top:6px">${win.list.length?(win.list.length>1?"Die Gewinner: ":"Gewonnen hat ")+win.list.map(t=>esc(t.name)).join(", "):"Leider hat niemand getippt."}</h2>${win.list.length?`<p style="margin-top:8px;opacity:.85">${win.diff===0?"Auf den Tag genau!":`Nur ${win.diff} ${win.diff===1?"Tag":"Tage"} daneben.`}</p>`:""}</div>`:"";
+  if(RESULT.result_date){$("#tSubmit").disabled=true;$("#tSubmit").textContent="Das Baby ist da";}
+}
+async function loadPublic(){
+  try{[TIPS,RESULT]=await Promise.all([api.tips(),api.result()]);TIPS=TIPS||[];RESULT=RESULT||{};}
+  catch(e){$("#pSub").textContent="Tipps konnten nicht geladen werden: "+e.message}
+  renderStats();renderCal();
+}
+$("#calendar").addEventListener("click",e=>{const b=e.target.closest(".day[data-k]");if(!b||b.disabled)return;SEL=SEL===b.dataset.k?null:b.dataset.k;renderCal()});
+
+$("#tipForm").addEventListener("submit",async e=>{
+  e.preventDefault();const m=$("#tMsg");m.className="msg";
+  const name=$("#tName").value.trim().replace(/\s+/g," "),g=document.querySelector("input[name=g]:checked")?.value,d=$("#tDate").value;
+  const err=t=>{m.className="msg err";m.textContent=t};
+  if(name.length<2)return err("Bitte gib deinen Namen ein.");
+  if(!g)return err("Bitte wähle Mädchen oder Junge.");
+  if(!d||d<C.RANGE_FROM||d>C.RANGE_TO)return err(`Bitte wähle einen Tag zwischen ${fmt(C.RANGE_FROM)} und ${fmt(C.RANGE_TO)}.`);
+  const btn=$("#tSubmit");btn.disabled=true;
+  try{
+    const id=await api.submit(name,g,d);mine.add(id);store.set("tipp_mine",[...mine]);store.set("tipp_name",name);
+    const own=TIPS.filter(t=>t.name.toLowerCase()===name.toLowerCase()).length+1;
+    m.className="msg ok";m.innerHTML=`<b>Danke, ${esc(name)}!</b> Dein Tipp „${gName(g)}, ${esc(fmt(d))}“ ist gespeichert. Bitte gib uns ${eur(C.STAKE)} in bar.${own>1?` Das ist dein ${own}. Tipp, insgesamt also ${eur(own*C.STAKE)}.`:""}`;
+    document.querySelectorAll("input[name=g]").forEach(r=>r.checked=false);$("#tDate").value="";
+    SEL=d;await loadPublic();
+  }catch(x){err(x.message)}finally{if(!closed()&&!RESULT.result_date)btn.disabled=false}
+});
+
+/* ── Admin ── */
+let PW=(()=>{try{return sessionStorage.getItem("tipp_pw")||""}catch{return ""}})(),ATIPS=[],FILTER="all";
+const ov=$("#ov"),ovCard=$("#ovCard");
+const closeOv=()=>ov.classList.remove("open");
+ov.addEventListener("click",e=>{if(e.target===ov)closeOv()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOv()});
+
+function route(){
+  const adm=location.hash==="#admin";
+  $("#publicView").hidden=adm;$("#adminView").hidden=!adm;
+  if(adm){window.scrollTo(0,0);if(PW)tryLogin(PW,true);else{$("#loginBox").hidden=false;$("#adminBox").hidden=true}}
+  else loadPublic();
+}
+async function tryLogin(pw,silent){
+  try{
+    if(!(await api.login(pw)))throw new Error("Falsches Passwort.");
+    PW=pw;try{sessionStorage.setItem("tipp_pw",pw)}catch{}
+    $("#loginBox").hidden=true;$("#adminBox").hidden=false;await loadAdmin();
+  }catch(e){PW="";$("#loginBox").hidden=false;$("#adminBox").hidden=true;if(!silent){$("#lMsg").className="msg err";$("#lMsg").textContent=e.message}}
+}
+$("#loginForm").addEventListener("submit",e=>{e.preventDefault();tryLogin($("#aPw").value)});
+$("#logoutBtn").addEventListener("click",()=>{PW="";try{sessionStorage.removeItem("tipp_pw")}catch{};$("#aPw").value="";route()});
+
+async function loadAdmin(){
+  [ATIPS,RESULT]=await Promise.all([api.adminTips(PW),api.result()]);ATIPS=ATIPS||[];RESULT=RESULT||{};
+  if(RESULT.result_gender)$(RESULT.result_gender==="w"?"#rW":"#rM").checked=true;
+  $("#rDate").value=RESULT.result_date||"";renderAdmin();
+}
+function renderAdmin(){
+  const S=C.STAKE,paid=ATIPS.filter(t=>t.paid).length;
+  const people={};for(const t of ATIPS){const k=t.name.trim().toLowerCase();(people[k]??={name:t.name,n:0,p:0});people[k].n++;if(t.paid)people[k].p++}
+  $("#kTips").textContent=ATIPS.length;$("#kPeople").textContent=Object.keys(people).length;
+  $("#kPaid").textContent=eur(paid*S);$("#kOpen").textContent=eur((ATIPS.length-paid)*S);
+  const q=$("#aSearch").value.trim().toLowerCase();
+  const rows=ATIPS.filter(t=>(FILTER==="all"||(FILTER==="paid")===t.paid)&&t.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"de")||a.created_at.localeCompare(b.created_at));
+  $("#aRows").innerHTML=rows.length?rows.map(t=>`<tr><td><b>${esc(t.name)}</b>${t.note?`<div style="font-size:13px;color:var(--muted)">${esc(t.note)}</div>`:""}</td>
+    <td><span class="pill ${t.gender==="w"?"w":"m"}">${gName(t.gender)}</span> <span style="white-space:nowrap">${esc(fmt(t.birth_date,{day:"numeric",month:"short"}))}</span></td>
+    <td style="white-space:nowrap">${esc(fmtTs(t.created_at))}</td>
+    <td><button type="button" class="pay ${t.paid?"on":""}" data-pay="${esc(t.id)}">${t.paid?"✓ Bezahlt":"Offen"}</button></td>
+    <td><div class="acts"><button type="button" class="btn sm ghost" data-edit="${esc(t.id)}">Bearbeiten</button><button type="button" class="btn sm ghost" data-del="${esc(t.id)}" aria-label="Löschen">Löschen</button></div></td></tr>`).join("")
+    :`<tr><td colspan="5" style="color:var(--muted);padding:24px 12px">${ATIPS.length?"Keine Treffer.":"Noch keine Tipps abgegeben."}</td></tr>`;
+  $("#pRows").innerHTML=Object.values(people).sort((a,b)=>(b.n-b.p)-(a.n-a.p)||a.name.localeCompare(b.name,"de")).map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${p.n}</td><td class="r">${eur(p.p*S)}</td><td class="r" style="${p.n>p.p?"color:var(--danger);font-weight:600":""}">${eur((p.n-p.p)*S)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:var(--muted)">Noch niemand.</td></tr>`;
+}
+$("#aSearch").addEventListener("input",renderAdmin);
+$("#aFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;FILTER=b.dataset.f;document.querySelectorAll("#aFilter button").forEach(x=>x.classList.toggle("on",x===b));renderAdmin()});
+const guard=async fn=>{try{await fn();await loadAdmin()}catch(e){alertBox(e.message)}};
+function alertBox(t){ovCard.innerHTML=`<h3>Hinweis</h3><p class="sub">${esc(t)}</p><button class="btn" type="button" id="ovOk">OK</button>`;ov.classList.add("open");$("#ovOk").onclick=closeOv}
+$("#aRows").addEventListener("click",e=>{
+  const p=e.target.closest("[data-pay]"),ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
+  if(p){const t=ATIPS.find(x=>x.id===p.dataset.pay);guard(()=>api.setPaid(PW,t.id,!t.paid))}
+  if(ed)editTip(ATIPS.find(x=>x.id===ed.dataset.edit));
+  if(dl){const t=ATIPS.find(x=>x.id===dl.dataset.del);
+    ovCard.innerHTML=`<h3>Tipp löschen?</h3><p class="sub">${esc(t.name)}: ${gName(t.gender)}, ${esc(fmt(t.birth_date))}. Das kann nicht rückgängig gemacht werden.</p><div style="display:flex;gap:10px"><button class="btn danger" type="button" id="ovYes">Löschen</button><button class="btn ghost" type="button" id="ovNo">Abbrechen</button></div>`;
+    ov.classList.add("open");$("#ovNo").onclick=closeOv;$("#ovYes").onclick=()=>{closeOv();guard(()=>api.del(PW,t.id))}}
+});
+function editTip(t){
+  t=t||{gender:"",birth_date:"",name:"",paid:false,note:""};
+  ovCard.innerHTML=`<h3>${t.id?"Tipp bearbeiten":"Tipp hinzufügen"}</h3><form id="eForm">
+    <label class="f" for="eName">Name</label><input id="eName" maxlength="60" value="${esc(t.name)}">
+    <label class="f">Geschlecht</label><div class="seg"><div class="w"><input type="radio" name="eg" id="eW" value="w" ${t.gender==="w"?"checked":""}><label for="eW">Mädchen</label></div><div class="m"><input type="radio" name="eg" id="eM" value="m" ${t.gender==="m"?"checked":""}><label for="eM">Junge</label></div></div>
+    <label class="f" for="eDate">Geburtstag</label><input type="date" id="eDate" min="${C.RANGE_FROM}" max="${C.RANGE_TO}" value="${esc(t.birth_date)}">
+    <label class="f" for="eNote">Notiz (nur für dich)</label><input id="eNote" maxlength="200" value="${esc(t.note||"")}">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:600"><input type="checkbox" id="ePaid" style="width:22px;min-height:22px" ${t.paid?"checked":""}> ${eur(C.STAKE)} bar erhalten</label>
+    <div class="msg" id="eMsg"></div>
+    <div style="display:flex;gap:10px;margin-top:22px"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" id="eCancel">Abbrechen</button></div></form>`;
+  ov.classList.add("open");$("#eName").focus();$("#eCancel").onclick=closeOv;
+  $("#eForm").onsubmit=async e=>{e.preventDefault();
+    const o={id:t.id,name:$("#eName").value.trim(),gender:document.querySelector("input[name=eg]:checked")?.value,date:$("#eDate").value,paid:$("#ePaid").checked,note:$("#eNote").value.trim()};
+    const m=$("#eMsg");if(o.name.length<2||!o.gender||!o.date||o.date<C.RANGE_FROM||o.date>C.RANGE_TO){m.className="msg err";m.textContent="Bitte Name, Geschlecht und einen gültigen Tag angeben.";return}
+    try{await api.saveTip(PW,o);closeOv();await loadAdmin()}catch(x){m.className="msg err";m.textContent=x.message}};
+}
+$("#addBtn").addEventListener("click",()=>editTip());
+$("#csvBtn").addEventListener("click",async()=>{
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const csv=["Name;Geschlecht;Geburtstag;Abgegeben;Bezahlt;Notiz",...ATIPS.map(t=>[t.name,gName(t.gender),t.birth_date,fmtTs(t.created_at),t.paid?"ja":"nein",t.note].map(q).join(";"))].join("\n");
+  try{await navigator.clipboard.writeText(csv);$("#csvBtn").textContent="Kopiert ✓"}catch{$("#csvBtn").textContent="Kopieren nicht möglich"}
+  setTimeout(()=>$("#csvBtn").textContent="Als CSV kopieren",2000);
+});
+$("#resForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#rMsg");
+  const g=document.querySelector("input[name=rg]:checked")?.value,d=$("#rDate").value;
+  if(!g||!d){m.className="msg err";m.textContent="Bitte Geschlecht und Datum angeben.";return}
+  try{await api.setResult(PW,g,d);await loadAdmin();const w=winners(ATIPS,RESULT);m.className="msg ok";m.textContent=w.list.length?"Gewinner: "+w.list.map(t=>t.name).join(", ")+(w.list.some(t=>!t.paid)?" (Achtung: nicht alle Tipps sind als bezahlt markiert)":""):"Gespeichert."}catch(x){m.className="msg err";m.textContent=x.message}});
+$("#rClear").addEventListener("click",()=>guard(async()=>{await api.setResult(PW,null,null);$("#rW").checked=$("#rM").checked=false;$("#rMsg").className="msg"}));
+
+window.addEventListener("hashchange",route);route();
+}
+</script>
+</body>
