@@ -118,11 +118,9 @@ begin
 end $$;
 
 create or replace function public.admin_set_result(pw text, p_gender text, p_date date) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  if not _is_admin(pw) then raise exception 'Falsches Passwort.'; end if;
-  update settings set result_gender = p_gender, result_date = p_date where id = 1;
-end $$;
+language sql security definer set search_path = public as $$
+  update settings set result_gender = p_gender, result_date = p_date where id = 1 and _is_admin(pw);
+$$;
 
 grant execute on function public.public_tips(), public.public_result(),
   public.submit_tip(text,text,date), public.admin_login(text), public.admin_tips(text),
