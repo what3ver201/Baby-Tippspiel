@@ -6,45 +6,44 @@
 <title>Baby Tippspiel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: zart, ruhig, edel – wie eine gute Geburtsanzeige, aber als Werkzeug.
+/* VOICE: freundlich, hell, herzlich – wie eine gute Geburtsanzeige, aber als Werkzeug.
    IDEA: eine Briefkarte aus Büttenpapier mit Kalenderblatt.
    PICTURE: der große Doppelkalender Dez/Jan mit Tipp-Punkten, Termin als Ring.
-   COLOUR and TYPE: Steinweiß, Salbei, Sand; Altrosa/Taubenblau nur als Tipp-Marker. Cormorant + Manrope.
+   COLOUR and TYPE: helles Warmweiß, Salbei, Sand, zarte Pastell-Wolken; Altrosa/Taubenblau als Tipp-Marker. Fraunces + Nunito.
    LAYOUT: Titel + Fakten | Tipp-Karte, darunter Kalender-Band, Regeln, Footer. #admin als eigene Ansicht. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f1ec,#151815);--surface:light-dark(#fffdf9,#1d211d);--line:light-dark(#e3ddd3,#2e342e);
-  --ink:light-dark(#22261f,#ecebe5);--muted:light-dark(#6b6d63,#a3a69b);
-  --sage:light-dark(#5f7564,#9db4a2);--sage-soft:light-dark(#e6ece5,#243026);--sand:light-dark(#d8c9ae,#5d5444);
-  --w:light-dark(#b88782,#d6a8a2);--m:light-dark(#6f8aa0,#9cb5c9);--w-soft:light-dark(#f3e6e3,#3a2c2a);--m-soft:light-dark(#e3eaf0,#26313a);
-  --danger:light-dark(#a3483b,#e48f82);--shadow:0 1px 2px rgb(30 30 20/.04),0 12px 32px -12px rgb(30 30 20/.14)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+  --bg:#fdfbf8;--surface:#ffffff;--line:#efe8df;
+  --ink:#3a3934;--muted:#86837a;
+  --sage:#5d8267;--sage-soft:#eaf2ec;--sand:#e9d6b4;
+  --w:#d0948e;--m:#7ea2c0;--w-soft:#fcefed;--m-soft:#ecf3f9;
+  --danger:#b4574a;--shadow:0 1px 2px rgb(120 100 70/.05),0 14px 36px -14px rgb(120 100 70/.18)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:24px}
 p{margin:0}a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:24px;padding:14px max(5vw,16px);flex-wrap:wrap}
-.brand{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand{font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}
 nav a.l{text-decoration:none;color:var(--muted);font-weight:500;font-size:15px}nav a.l:hover{color:var(--ink)}
 .demo{background:var(--sand);color:#2a261d;text-align:center;font-size:14px;padding:8px 16px}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:start}
 .lede{font-size:18px;color:var(--muted);max-width:52ch;margin-top:20px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:36px}
 .facts div{background:var(--surface);padding:18px 20px}
-.facts b{display:block;font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600;line-height:1.1;white-space:nowrap}
+.facts b{display:block;font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;white-space:nowrap}
 .facts span{font-size:13px;color:var(--muted)}
 .split{margin-top:28px}.split .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
 .split .bar i{display:block;transition:width .6s}.split .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,36px);box-shadow:var(--shadow)}
 .card h3{margin-bottom:6px}.card .sub{color:var(--muted);font-size:15px;margin-bottom:24px}
 label.f{display:block;font-weight:600;font-size:14px;margin:18px 0 8px}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;width:100%;min-height:48px}
 input:focus,select:focus,textarea:focus,button:focus-visible,.day:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
@@ -53,7 +52,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.day:focus-visible{
 .seg input:checked+label{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .seg .w input:checked+label{color:var(--w);background:var(--w-soft)}.seg .m input:checked+label{color:var(--m);background:var(--m-soft)}
 .seg input:focus-visible+label{outline:2px solid var(--sage);outline-offset:2px}
-.btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:14px;min-height:48px;padding:12px 22px;cursor:pointer;background:var(--sage);color:var(--surface);transition:.2s}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:99px;min-height:48px;padding:12px 22px;cursor:pointer;background:var(--sage);color:var(--surface);transition:.2s}
 .btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:38px;padding:6px 14px;font-size:14px;border-radius:10px}
 .btn.danger{background:var(--danger)}.btn.full{width:100%;margin-top:26px}
@@ -68,7 +67,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.day:focus-visible{
 .month h3{margin-bottom:14px}
 .wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wd span{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
-.day{aspect-ratio:1/1.05;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:inherit;color:inherit;text-align:left;position:relative}
+.day{aspect-ratio:1/1.05;border-radius:12px;background:#f8f4ee;border:1px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:inherit;color:inherit;text-align:left;position:relative}
 .day.off{opacity:.3;cursor:default}.day.empty{visibility:hidden}
 .day .n{font-size:14px;font-weight:600}
 .day .pips{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
@@ -85,7 +84,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.day:focus-visible{
 .panel li.mine{box-shadow:inset 0 0 0 1px var(--sage)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;margin-top:32px}
 .rules div{border-top:1px solid var(--ink);padding-top:16px}
-.rules b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;margin-bottom:6px}
+.rules b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;margin-bottom:6px}
 .rules p{color:var(--muted);font-size:15px}
 .winner{background:var(--sage);color:var(--surface);border-radius:24px;padding:28px 32px;margin-bottom:32px}
 .winner h2{font-size:34px}
@@ -94,7 +93,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 /* Admin */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin:28px 0}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
-.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:36px;line-height:1.1;white-space:nowrap}.kpi span{color:var(--muted);font-size:14px}
+.kpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:36px;line-height:1.1;white-space:nowrap}.kpi span{color:var(--muted);font-size:14px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}
 .tools input{max-width:280px}.tools .seg2{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg2 button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer}
@@ -115,8 +114,17 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .login{max-width:420px;margin:0 auto}
 [hidden]{display:none!important}
 @media(max-width:900px){.hero,.cal-side,.adm-grid{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
-@media(max-width:600px){.facts{grid-template-columns:1fr}nav a.l{font-size:14px}nav a.l[href="#tippen"],nav a.l[href="#regeln"]{display:none}nav .wrap{gap:16px;flex-wrap:nowrap}.day{padding:4px;border-radius:9px}.day .n{font-size:12px}.day .pips i{width:5px;height:5px}
+@media(max-width:600px){.brand{font-size:20px}.facts{grid-template-columns:1fr}nav a.l{font-size:14px}nav a.l[href="#tippen"],nav a.l[href="#regeln"]{display:none}nav .wrap{gap:16px;flex-wrap:nowrap}.day{padding:4px;border-radius:9px}.day .n{font-size:12px}.day .pips i{width:5px;height:5px}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}.acts{justify-content:flex-start}}
+
+/* freundliche Pastell-Wolken */
+#tippen{position:relative;isolation:isolate;overflow:hidden}
+#tippen::before,#tippen::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(50px);opacity:1;animation:float 18s ease-in-out infinite alternate}
+#tippen::before{width:46vmax;height:46vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,var(--w-soft),#f9dfd9 40%,transparent 70%)}
+#tippen::after{width:42vmax;height:42vmax;right:-12vmax;top:4vmax;background:radial-gradient(circle,var(--m-soft),#dbe8f4 40%,transparent 70%);animation-delay:-9s}
+@keyframes float{to{transform:translate(4vmax,3vmax) scale(1.08)}}
+.hello{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--sage);margin-bottom:18px;box-shadow:var(--shadow)}
+.facts{border-radius:22px}.facts div{background:color-mix(in srgb,var(--surface) 85%,transparent)}
 /* Animationen */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
@@ -155,6 +163,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <main id="publicView">
   <section class="band" id="tippen"><div class="wrap hero">
     <div>
+      <span class="hello rv">👶 Herzlich willkommen!</span>
       <h1 id="heroTitle" class="rv">Das Baby-Tippspiel</h1>
       <p class="lede rv" style="--d:.12s">Wird es ein Mädchen oder ein Junge? An welchem Tag kommt es zur Welt? Gib deinen Tipp ab. Wer Geschlecht und Geburtstag richtig tippt, bekommt von uns eine Überraschung.</p>
       <div class="facts rv" style="--d:.24s">
